@@ -1,0 +1,21 @@
+# Saída de compilação do STM32CubeIDE
+Debug/
+Release/
+*.o
+*.d
+*.elf
+*.map
+*.list
+*.bin
+*.hex
+*.su
+*.cyclo
+
+# Arquivos locais do Eclipse/IDE
+.metadata/
+*.bak
+*~
+
+# Sistema operacional
+.DS_Store
+Thumbs.db
