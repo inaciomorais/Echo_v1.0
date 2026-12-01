@@ -1,4 +1,4 @@
-# Eco serial + comandos de LED — NUCLEO-G474RE
+# Eco serial + comandos de LED - NUCLEO-G474RE
 
 Valida a comunicação entre um tablet Android e o STM32G474 usando a porta serial virtual (VCP) do ST-LINK da própria Nucleo.
 
