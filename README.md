@@ -1,71 +1,71 @@
-# Eco serial + comandos de LED - NUCLEO-G474RE
+# Serial echo + LED commands - NUCLEO-G474RE
 
-Valida a comunicação entre um tablet Android e o STM32G474 usando a porta serial virtual (VCP) do ST-LINK da própria Nucleo.
+Validates communication between an Android tablet and the STM32G474 using the virtual serial port (VCP) of the Nucleo's on-board ST-LINK.
 
 ```
-Tablet Android --USB OTG--> ST-LINK (VCP) --LPUART1 PA2/PA3--> STM32G474 --> LED PA5
+Android tablet --USB OTG--> ST-LINK (VCP) --LPUART1 PA2/PA3--> STM32G474 --> LED PA5
 ```
 
-## VCP do ST-LINK
+## ST-LINK VCP
 
-A Nucleo já traz um ST-LINK que, além de gravar e depurar, aparece no computador ou no tablet como uma **porta serial virtual (VCP)**. Essa porta está ligada à **LPUART1 (PA2/PA3)** do STM32G474.
+The Nucleo comes with an on-board ST-LINK that, besides programming and debugging, shows up on a computer or tablet as a **virtual serial port (VCP)**. This port is connected to the STM32G474's **LPUART1 (PA2/PA3)**.
 
-Assim, o firmware não precisa de pilha USB: basta uma UART comum. Isso permite validar o tablet, o app Android e o protocolo antes de migrar para a USB nativa do microcontrolador.
+This way, the firmware needs no USB stack: a regular UART is enough. It allows the tablet, the Android app and the protocol to be validated before moving to the microcontroller's native USB.
 
-## Hardware necessário
+## Required hardware
 
-- Placa **NUCLEO-G474RE**
-- Tablet ou celular Android com suporte a **USB OTG (host)**
-- Adaptador **USB OTG** (USB-C ou micro-USB para USB-A)
-- Cabo USB da Nucleo
+- **NUCLEO-G474RE** board
+- Android tablet or phone with **USB OTG (host)** support
+- **USB OTG** adapter (USB-C or micro-USB to USB-A)
+- Nucleo USB cable
 
-## O que o firmware faz
+## What the firmware does
 
-- Recebe bytes pela **LPUART1** a **115200 8N1**, por interrupção.
-- Devolve cada caractere recebido (eco).
-- Junta os caracteres em uma linha. Ao receber `\r` ou `\n`, interpreta o comando:
+- Receives bytes on **LPUART1** at **115200 8N1**, interrupt-driven.
+- Sends back every received character (echo).
+- Collects the characters into a line. When it receives `\r` or `\n`, it parses the command:
 
-| Comando   | Ação             | Resposta |
-|-----------|------------------|----------|
-| `PING`    | nenhuma          | `PONG`   |
-| `LED ON`  | acende LD2 (PA5) | `OK`     |
-| `LED OFF` | apaga LD2 (PA5)  | `OK`     |
-| outro     | nenhuma          | `ERR`    |
+| Command   | Action              | Response |
+|-----------|---------------------|----------|
+| `PING`    | none                | `PONG`   |
+| `LED ON`  | turns LD2 on (PA5)  | `OK`     |
+| `LED OFF` | turns LD2 off (PA5) | `OK`     |
+| other     | none                | `ERR`    |
 
-- Ao iniciar, envia: `G474 pronto. Comandos: PING, LED ON, LED OFF`.
+- On startup, it sends: `G474 pronto. Comandos: PING, LED ON, LED OFF`.
 
-## Como funciona
+## How it works
 
-1. **Interrupção (`HAL_UART_RxCpltCallback`)**: guarda cada byte recebido em um **buffer circular** de 256 bytes e rearma a recepção. Se o buffer estiver cheio, o byte é descartado.
-2. **Erro de UART (`HAL_UART_ErrorCallback`)**: se ocorrer um erro (ex.: overrun), rearma a recepção para ela não parar.
-3. **Loop principal**: retira os bytes do buffer, faz o eco e monta a linha (até 63 caracteres).
-4. **`process_line()`**: compara a linha com os comandos e executa a ação.
+1. **Interrupt (`HAL_UART_RxCpltCallback`)**: stores each received byte in a 256-byte **circular buffer** and re-arms reception. If the buffer is full, the byte is discarded.
+2. **UART error (`HAL_UART_ErrorCallback`)**: if an error occurs (e.g. overrun), re-arms reception so it does not stop.
+3. **Main loop**: takes bytes out of the buffer, echoes them and builds the line (up to 63 characters).
+4. **`process_line()`**: compares the line against the commands and performs the action.
 
-A ISR só guarda o byte.
+The ISR only stores the byte.
 
-## Como testar
+## How to test
 
-### 1. No computador
+### 1. On the computer
 
-1. Compile e grave o firmware pelo STM32CubeIDE.
-2. Abra qualquer terminal serial na porta do ST-LINK a **115200 8N1**, com fim de linha CR+LF.
-3. Envie `PING`, `LED ON` e `LED OFF` e confira as respostas.
+1. Build and flash the firmware with STM32CubeIDE.
+2. Open any serial terminal on the ST-LINK port at **115200 8N1**, with CR+LF line endings.
+3. Send `PING`, `LED ON` and `LED OFF` and check the responses.
 
-### 2. No tablet Android
+### 2. On the Android tablet
 
-1. Instale o app **Serial USB Terminal** (Kai Morich) pela Play Store. Ele usa a biblioteca `usb-serial-for-android`, a mesma indicada para um app próprio.
-2. Ligue a Nucleo ao tablet pelo adaptador OTG.
-3. No app, em *Devices*, deve aparecer o **ST-Link VCP**. Conecte a **115200 8N1**.
-4. Envie `PING` e depois `LED ON`.
+1. Install the **Serial USB Terminal** app (Kai Morich) from the Play Store. It uses the `usb-serial-for-android` library, the same one recommended for a custom app.
+2. Connect the Nucleo to the tablet through the OTG adapter.
+3. In the app, under *Devices*, the **ST-Link VCP** should appear. Connect at **115200 8N1**.
+4. Send `PING` and then `LED ON`.
 
-Se o LED acender a partir do tablet, a cadeia completa está validada:
+If the LED turns on from the tablet, the whole chain is validated:
 
 ```
 tablet → OTG → USB serial → UART → MCU
 ```
 
-## Limitações (por ser só um teste)
+## Limitations (test only)
 
-- Protocolo em texto, sem CRC nem confirmação de entrega.
-- Sem heartbeat ou estado seguro se a comunicação cair.
-- O eco aparece junto com as respostas no terminal.
+- Text protocol, with no CRC and no delivery acknowledgment.
+- No heartbeat or safe state if communication is lost.
+- The echo shows up mixed with the responses in the terminal.
