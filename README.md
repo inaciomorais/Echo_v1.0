@@ -1,4 +1,4 @@
-# Eco serial + comandos de LED - NUCLEO-G474RE
+# Eco serial + comandos de LED — NUCLEO-G474RE
 
 Valida a comunicação entre um tablet Android e o STM32G474 usando a porta serial virtual (VCP) do ST-LINK da própria Nucleo.
 
@@ -42,26 +42,6 @@ Assim, o firmware não precisa de pilha USB: basta uma UART comum. Isso permite 
 4. **`process_line()`**: compara a linha com os comandos e executa a ação.
 
 A ISR só guarda o byte.
-
-## Organização do código
-
-Todo o código adicionado está dentro dos blocos `USER CODE BEGIN/END` do `main.c`. Assim, o projeto pode ser regerado no STM32CubeMX sem perder as alterações.
-
-| Bloco      | Conteúdo                                                    |
-|------------|-------------------------------------------------------------|
-| Includes   | `<string.h>`                                                |
-| PD         | `LINK_UART` (`hlpuart1`), LED em `GPIOA`/`GPIO_PIN_5`, tamanho do buffer |
-| PV         | buffer circular, índices `rx_head`/`rx_tail`, linha de comando |
-| PFP        | protótipos de `send_str()` e `process_line()`               |
-| 2          | arma a recepção e envia a mensagem inicial                  |
-| 3          | eco e montagem da linha                                     |
-| 4          | callbacks de UART, `send_str()`, `process_line()`           |
-
-## Requisitos no CubeMX
-
-- **LPUART1**: modo Asynchronous, 115200 8N1.
-- **NVIC**: *LPUART1 global interrupt* habilitada. Confirme que `LPUART1_IRQHandler` existe em `stm32g4xx_it.c`.
-- **PA5** configurado como `GPIO_Output`.
 
 ## Como testar
 
