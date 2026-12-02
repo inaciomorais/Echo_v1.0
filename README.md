@@ -58,12 +58,6 @@ The ISR only stores the byte.
 3. In the app, under *Devices*, the **ST-Link VCP** should appear. Connect at **115200 8N1**.
 4. Send `PING` and then `LED ON`.
 
-If the LED turns on from the tablet, the whole chain is validated:
-
-```
-tablet → OTG → USB serial → UART → MCU
-```
-
 ## Limitations (test only)
 
 - Text protocol, with no CRC and no delivery acknowledgment.
