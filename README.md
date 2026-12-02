@@ -58,8 +58,3 @@ The ISR only stores the byte.
 3. In the app, under *Devices*, the **ST-Link VCP** should appear. Connect at **115200 8N1**.
 4. Send `PING` and then `LED ON`.
 
-## Limitations (test only)
-
-- Text protocol, with no CRC and no delivery acknowledgment.
-- No heartbeat or safe state if communication is lost.
-- The echo shows up mixed with the responses in the terminal.
