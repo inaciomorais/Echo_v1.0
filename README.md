@@ -6,7 +6,7 @@ Valida a comunicação entre um tablet Android e o STM32G474 usando a porta seri
 Tablet Android --USB OTG--> ST-LINK (VCP) --LPUART1 PA2/PA3--> STM32G474 --> LED PA5
 ```
 
-## Por que usar o VCP do ST-LINK
+## VCP do ST-LINK
 
 A Nucleo já traz um ST-LINK que, além de gravar e depurar, aparece no computador ou no tablet como uma **porta serial virtual (VCP)**. Essa porta está ligada à **LPUART1 (PA2/PA3)** do STM32G474.
 
